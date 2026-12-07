@@ -204,7 +204,7 @@ const handleRightScroll = () => {
   return (
     <> 
     <div id="home" ref={containerRef}
-      className={`flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden bg-white z-10 relative
+      className={`flex flex-col lg:flex-row lg:h-screen lg:overflow-hidden lg:px-[max(1rem,calc((100%_-_80rem)/2_+_1rem))] bg-white z-10 relative
   ${rightDone ? 'lg:relative' : 'lg:sticky lg:top-0'}`}
       >
         {/* ── Image: full-size on mobile/tablet, half-width sticky column on desktop ── */}
@@ -223,24 +223,24 @@ const handleRightScroll = () => {
 <div
   ref={rightPanelRef}
   onScroll={handleRightScroll}
-  className="w-full h-auto pl-2 pr-6 py-4 space-y-10 bg-white text-black lg:w-[58%] lg:h-full lg:overflow-y-auto lg:pl-2 lg:pr-10 lg:py-10"
+  className="w-full h-auto pl-2 pr-6 py-4 space-y-10 bg-white text-black lg:w-[58%] lg:h-full lg:overflow-y-auto lg:pl-5 lg:pr-0 lg:py-10"
   style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
 >
           {/* Name */}
           <section
   ref={topTextRef}
-  className={`flex flex-col items-start lg:items-center transition-all duration-500 -translate-x-4 name-md-shift lg:-translate-x-4 ${
+  className={`flex flex-col items-start transition-all duration-500 -translate-x-5 name-md-shift lg:-translate-x-5 ${
     !showTopText
       ? 'lg:opacity-0 lg:pointer-events-none lg:select-none lg:-translate-y-16'
       : 'lg:opacity-100 lg:translate-y-0'
   }`}
 >
-            <h1 className="font-bold uppercase mt-4 text-3xl md:text-[160px] leading-none lg:-px-2 ml-4">
+            <h1 className="font-bold uppercase mt-4 text-3xl md:text-[min(160px,18vw)] lg:text-[min(138px,calc(10.8vw_-_6px))] leading-none lg:-px-2 ml-4">
               SANTOSH
             </h1>
             <h1
               ref={studioRef}
-              className="font-bold uppercase lg:-mt-2 md:-mt-[90px] text-[24px] md:text-[160px] leading-none ml-4"
+              className="font-bold uppercase lg:-mt-2 md:-mt-[90px] text-[24px] md:text-[min(160px,18vw)] lg:text-[min(138px,calc(10.8vw_-_6px))] leading-none ml-4"
             >
               RAWAT
             </h1>
@@ -252,25 +252,25 @@ const handleRightScroll = () => {
               ref={(el) => (animatedTextRef.current[0] = el)}
               className="text-lg -mt-6 md:text-2xl text-gray-600"
             >
-              (Frontend Developer)
+              (Full Stack Developer)
             </p>
             <h2
               ref={(el) => (animatedTextRef.current[1] = el)}
               className="lg:text-4xl md:text-6xl font-semibold mt-4"
             >
-              Crafting impactful brands
+              Transforming complex ideas into simple, 
             </h2>
             <h2
               ref={(el) => (animatedTextRef.current[2] = el)}
               className="lg:text-4xl md:text-6xl font-semibold"
             >
-              and websites that drive
+             elegant, and impactful 
             </h2>
             <h2
               ref={(el) => (animatedTextRef.current[3] = el)}
               className="lg:text-4xl md:text-6xl font-semibold"
             >
-              growth and success.
+             digital experiences.
             </h2>
           </section>
 
@@ -333,11 +333,11 @@ const handleRightScroll = () => {
             >
               (About)
             </p>
-            <h2 ref={(el) => (animatedTextRef.current[7] = el)} className="text-3xl md:text-8xl font-extrabold uppercase mt-4">Building</h2>
-            <h2 ref={(el) => (animatedTextRef.current[8] = el)} className="text-3xl md:text-8xl font-extrabold uppercase">Creative</h2>
-            <h2 ref={(el) => (animatedTextRef.current[9] = el)} className="text-3xl md:text-8xl font-extrabold uppercase">Brands.</h2>
-            <h2 ref={(el) => (animatedTextRef.current[10] = el)} className="text-3xl md:text-8xl font-extrabold uppercase">Powerful</h2>
-            <h2 ref={(el) => (animatedTextRef.current[11] = el)} className="text-3xl md:text-8xl font-extrabold uppercase">Websites.</h2>
+            <h2 ref={(el) => (animatedTextRef.current[7] = el)} className="text-3xl md:text-8xl lg:text-7xl xl:text-8xl font-extrabold uppercase mt-4">Turining</h2>
+            <h2 ref={(el) => (animatedTextRef.current[8] = el)} className="text-3xl md:text-8xl lg:text-7xl xl:text-8xl font-extrabold uppercase">Ideas into</h2>
+            <h2 ref={(el) => (animatedTextRef.current[9] = el)} className="text-3xl md:text-8xl lg:text-7xl xl:text-8xl font-extrabold uppercase">The real</h2>
+            <h2 ref={(el) => (animatedTextRef.current[10] = el)} className="text-3xl md:text-8xl lg:text-7xl xl:text-8xl font-extrabold uppercase">Products and</h2>
+            <h2 ref={(el) => (animatedTextRef.current[11] = el)} className="text-3xl md:text-8xl lg:text-7xl xl:text-8xl font-extrabold uppercase">Systems.</h2>
           </section>
 
           {/* About Paragraphs */}
@@ -346,27 +346,24 @@ const handleRightScroll = () => {
               ref={(el) => (animatedTextRef.current[12] = el)}
               className="text-lg md:text-2xl text-gray-600"
             >
-              Hello! I'm Santosh Rawat, a B.Sc. IT student and frontend developer
-              from Nepal. I enjoy turning ideas into real-world web applications
-              with modern frontend technologies.
+              Hello! I'm Santosh Rawat, a full stack developer and B.Sc. IT student
+              from Kathmandu, Nepal. I take ideas from the first screen design to
+              a working web application.
             </p>
             <p
               ref={(el) => (animatedTextRef.current[13] = el)}
               className="text-lg md:text-2xl text-gray-600"
             >
-              My journey started with HTML, CSS, and JavaScript, and gradually
-              expanded into React, Next.js, TypeScript, and API integration. I am
-              passionate about building responsive websites, interactive user
-              interfaces, and modern digital experiences.
+              On the frontend I work with React, Next.js, Tailwind CSS and GSAP to
+              build responsive, animated interfaces. On the backend I build APIs
+              with Node.js and Python (FastAPI), including the AI chatbot on this site.
             </p>
             <p
               ref={(el) => (animatedTextRef.current[14] = el)}
               className="text-lg md:text-2xl text-gray-600"
             >
-              I continuously work on improving my problem-solving skills, UI
-              design understanding, and full-stack development knowledge.
-              Currently, I am also exploring backend technologies like Node.js and
-              NestJS to become a complete full-stack developer.
+              I care most about design that is clear and easy to use. Right now I'm
+              deepening my full stack skills with TypeScript, NestJS and PostgreSQL.
             </p>
           </section>
 

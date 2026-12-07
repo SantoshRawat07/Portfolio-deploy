@@ -34,8 +34,8 @@ const SERVICES = [
 
 // Cursor proximity / repel settings
 const NEAR_MARGIN = 70;
-const REACT_RADIUS = 150;
-const MAX_PUSH = 9;
+const REACT_RADIUS = 180;
+const MAX_PUSH = 26;
 
 // Both main panels share exactly the same shell + height (taller at md)
 const PANEL =
@@ -43,6 +43,11 @@ const PANEL =
   "bg-[radial-gradient(120%_80%_at_50%_0%,#ffffff_0%,#f5f5f4_70%)] " +
   "shadow-[0_1px_0_#fff_inset,0_20px_40px_-24px_rgba(28,25,23,0.18)] " +
   "min-h-[340px] md:min-h-[400px] lg:min-h-[360px]";
+
+// Same hover for both panels: lift with a deeper neutral shadow (md and up).
+const PANEL_HOVER =
+  "md:transition-all md:duration-500 md:hover:-translate-y-2 " +
+  "md:hover:shadow-[0_30px_50px_-24px_rgba(28,25,23,0.35)] md:active:-translate-y-2";
 
 const PILL_BASE =
   "absolute left-0 top-0 select-none whitespace-nowrap rounded-full " +
@@ -94,7 +99,45 @@ const Contact = () => {
     };
 
     // landed = true -> place pills directly in their final resting spots
+    // Large screens: scatter the pills over the whole card.
+    const SPREAD_ROWS = [3, 2, 3, 2, 3];
+    const spreadPositions = (landed) => {
+      const bw = box.clientWidth;
+      const bh = box.clientHeight;
+      const pills = pillRefs.current.filter(Boolean);
+      const pad = 24;
+      let next = 0;
+
+      SPREAD_ROWS.forEach((count, rowIndex) => {
+        const items = pills.slice(next, next + count);
+        next += count;
+        const used = items.reduce((sum, p) => sum + p.offsetWidth, 0);
+        const gap = Math.max(8, (bw - pad * 2 - used) / items.length);
+        const rowY = pad + (rowIndex * (bh - pad * 2 - 36)) / (SPREAD_ROWS.length - 1);
+        let x = pad + gap / 2;
+
+        items.forEach((pill, n) => {
+          const i = pillRefs.current.indexOf(pill);
+          const rot = pillDataRef.current[i]?.rot || ((i % 5) - 2) * 3.5;
+          const y = rowY + (n % 2 ? 9 : -5);
+          pillDataRef.current[i] = { x, targetY: y, w: pill.offsetWidth, h: pill.offsetHeight, rot };
+
+          if (landed) {
+            gsap.set(pill, { x, y, rotation: rot, opacity: 1 });
+          } else {
+            gsap.set(pill, { x, y: Math.max(8, y - 40), rotation: (Math.random() - 0.5) * 18, opacity: 1 });
+            startIdleFloat(pill, i);
+          }
+          x += pill.offsetWidth + gap;
+        });
+      });
+    };
+
     const initPositions = (landed = false) => {
+      if (window.matchMedia("(min-width: 1024px)").matches) {
+        spreadPositions(landed);
+        return;
+      }
       const bw = box.clientWidth;
       const bh = box.clientHeight;
       const sidePadding = 20;
@@ -166,7 +209,7 @@ const Contact = () => {
       pillRefs.current.forEach((pill, i) => {
         const d = pillDataRef.current[i];
         if (!d) return;
-        d.rot = (Math.random() - 0.5) * 9;
+        d.rot = (Math.random() - 0.5) * 12;
         gsap.killTweensOf(pill);
         gsap.to(pill, {
           x: d.x,
@@ -198,7 +241,32 @@ const Contact = () => {
       });
     };
 
+    // Tablet widths: hovering or tapping the card sends a hop through the pills.
+    const isTablet = () => window.matchMedia("(min-width: 768px) and (max-width: 1023px)").matches;
+
+    const wave = () => {
+      if (!settledRef.current || !isTablet()) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      pillRefs.current.forEach((pill, i) => {
+        const d = pillDataRef.current[i];
+        if (!pill || !d) return;
+        gsap
+          .timeline({ delay: i * 0.035 })
+          .to(pill, {
+            x: d.x,
+            y: d.targetY - 22,
+            rotation: d.rot + (i % 2 ? 9 : -9),
+            scale: 1.08,
+            duration: 0.28,
+            ease: "power2.out",
+            overwrite: "auto",
+          })
+          .to(pill, { y: d.targetY, rotation: d.rot, scale: 1, duration: 0.8, ease: "elastic.out(1,0.45)" });
+      });
+    };
+
     const onPointerMove = (e) => {
+      if (isTablet()) return; // tablets use the wave instead
       // Skip the repel effect on touch-only devices
       if (window.matchMedia("(hover: none)").matches) return;
       if (!settledRef.current) return;
@@ -268,12 +336,16 @@ const Contact = () => {
     ro.observe(box);
 
     window.addEventListener("mousemove", onPointerMove);
+    box.addEventListener("pointerenter", wave);
+    box.addEventListener("pointerdown", wave);
 
     return () => {
       clearTimeout(initTimer);
       clearTimeout(dropTimer);
       ro.disconnect();
       window.removeEventListener("mousemove", onPointerMove);
+      box.removeEventListener("pointerenter", wave);
+      box.removeEventListener("pointerdown", wave);
       pillRefs.current.filter(Boolean).forEach((el) => gsap.killTweensOf(el));
     };
   }, []);
@@ -348,7 +420,10 @@ const Contact = () => {
           {/* ── Two equal panels (side by side from md) ── */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {/* Panel 1: floating services */}
-            <div className={PANEL} ref={boxRef}>
+            <div
+              className={`${PANEL} ${PANEL_HOVER}`}
+              ref={boxRef}
+            >
               <div className="pointer-events-none absolute inset-0">
                 {SERVICES.map((service, index) => (
                   <div
@@ -367,7 +442,7 @@ const Contact = () => {
             </div>
 
             {/* Panel 2: Let's talk */}
-            <div className={`${PANEL} flex flex-col p-6 md:p-5 lg:p-7`}>
+            <div className={`${PANEL} ${PANEL_HOVER} flex flex-col p-6 md:p-5 lg:p-7`}>
               <div className="group mb-2 inline-block self-start">
                 <div className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-stone-400">
                   Direct Line
@@ -434,78 +509,6 @@ const Contact = () => {
             </div>
           </div>
 
-          {/* ── Info row: full width, two cards side by side ── */}
-          <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
-            <div className={SUB_CARD}>
-              <div className="mb-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50">
-                Contact
-              </div>
-              <div className="mb-1 text-[13px] font-extrabold text-white">
-                Let's Work Together
-              </div>
-              <p className="mb-3 text-[11.5px] leading-relaxed text-white/65">
-                Contact me for projects, collaborations, or any creative ideas.
-                I'm always open to discussing new opportunities and bringing
-                innovative solutions to life.
-              </p>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center gap-2 text-xs text-white/80">
-                  <Mail size={13} className="shrink-0 opacity-50" />
-                  <span className="truncate">{EMAIL}</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-white/80">
-                  <Phone size={13} className="shrink-0 opacity-50" />
-                  <span>+977 9864926196</span>
-                </div>
-                <div className="flex items-center gap-2 text-xs text-white/80">
-                  <MapPin size={13} className="shrink-0 opacity-50" />
-                  <span>Kathmandu, Nepal</span>
-                </div>
-              </div>
-            </div>
-
-            <div className={SUB_CARD}>
-              <div className="mb-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/50">
-                Connect
-              </div>
-              <div className="mb-1 text-[13px] font-extrabold text-white">
-                Socials
-              </div>
-              <p className="mb-3 text-[11.5px] leading-relaxed text-white/65">
-                Follow my journey and stay updated with the latest creative
-                projects.
-              </p>
-              <div className="flex flex-col gap-2">
-                {[
-                  {
-                    href: "https://instagram.com/yours_suntosh",
-                    label: "Instagram",
-                    Icon: Camera,
-                  },
-                  {
-                    href: "https://www.linkedin.com/in/suntosh-rawat-4325a525b/",
-                    label: "LinkedIn",
-                    Icon: Briefcase,
-                  },
-                  {
-                    href: "https://github.com/SantoshRawat07",
-                    label: "GitHub",
-                    Icon: GitBranch,
-                  },
-                ].map(({ href, label, Icon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-[12.5px] font-medium text-white/90 no-underline transition-all hover:translate-x-[3px] hover:text-blue-400 motion-reduce:transition-none"
-                  >
-                    <Icon size={14} /> {label}
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 

@@ -2,8 +2,11 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MessageSquare, X, Send } from "lucide-react";
 
-// Backend address. Locally it uses port 8000; set NEXT_PUBLIC_CHAT_API_URL for the live site.
-const API_URL = (process.env.NEXT_PUBLIC_CHAT_API_URL || "http://localhost:8000").replace(/\/+$/, "");
+// Backend address: the hosted server on Render, in development and on the live site.
+// To use a local backend, put NEXT_PUBLIC_CHAT_API_URL=http://localhost:8000 in .env.local
+const API_URL = (
+  process.env.NEXT_PUBLIC_CHAT_API_URL || "https://portfolio-chatbot-backend-2-bofg.onrender.com"
+).replace(/\/+$/, "");
 
 const GREETING = "Welcome to Santosh's portfolio. Ask me about projects, skills or experience.";
 
@@ -74,6 +77,8 @@ function FloatingChatbot() {
   // Focus the input on open, close with Escape
   useEffect(() => {
     if (!open) return;
+    // The free server sleeps when idle, so wake it as soon as the chat opens.
+    fetch(`${API_URL}/health`).catch(() => {});
     inputRef.current?.focus();
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
@@ -84,12 +89,21 @@ function FloatingChatbot() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [messages, isTyping]);
 
-  const addMessage = (role, text) => setMessages((prev) => [...prev, { role, text }]);
+  const addMessage = (role, text, error = false) =>
+    setMessages((prev) => [...prev, { role, text, error }]);
 
   // ─── Backend connection ───
   const sendMessage = async () => {
     const text = input.trim();
     if (!text || isTyping) return;
+
+    // Recent turns let the assistant follow up. Skip the greeting and error notices.
+    const history = messages
+      .slice(1)
+      .filter((m) => !m.error)
+      .slice(-6)
+      .map((m) => ({ role: m.role === "ai" ? "assistant" : "user", content: m.text.slice(0, 2000) }));
+
     addMessage("user", text);
     setInput("");
     setIsTyping(true);
@@ -98,14 +112,20 @@ function FloatingChatbot() {
       const res = await fetch(`${API_URL}/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, history }),
+        signal: AbortSignal.timeout(90000),
       });
-      if (!res.ok) throw new Error(`Server returned ${res.status}`);
-      const data = await res.json();
-      addMessage("ai", data.answer || "Sorry, I couldn't answer that.");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.answer) {
+        // The server explains limits ("please wait a minute") in `detail`.
+        const reason = typeof data.detail === "string" ? data.detail : "Sorry, I couldn't answer that.";
+        addMessage("ai", reason, true);
+        return;
+      }
+      addMessage("ai", data.answer);
     } catch (error) {
       console.error("Chat request failed:", error);
-      addMessage("ai", "I can't reach the server right now. Please try again later.");
+      addMessage("ai", "I can't reach the server right now. Please try again in a minute.", true);
     } finally {
       setIsTyping(false);
     }
@@ -298,6 +318,7 @@ function FloatingChatbot() {
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={(e) => { if (e.key === "Enter") sendMessage(); }}
                   placeholder="Type your question..."
+                  maxLength={500}
                 />
                 <button
                   className="fc-send"

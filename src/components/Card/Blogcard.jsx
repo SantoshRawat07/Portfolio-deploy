@@ -10,9 +10,9 @@ function BlogCard({ category, title, description, image, children }) {
         {children}
       </div>
       {/* Text Section, styled like Work page */}
-      <div className="w-full md:px-16 lg:px-4 py-8 bg-white">
+      <div className="w-full md:px-2 lg:px-4 py-8 bg-white">
         <p className="italic text-gray-600 mb-2 text-lg">({category})</p>
-        <h3 className="text-3xl md:text-5xl lg:text-4xl uppercase font-extrabold leading-tight mb-4">{title}</h3>
+        <h3 className="text-3xl md:text-3xl lg:text-4xl break-words uppercase font-extrabold leading-tight mb-4">{title}</h3>
         <p className="text-gray-700 text-lg md:text-2xl">{description}</p>
       </div>
     </div>

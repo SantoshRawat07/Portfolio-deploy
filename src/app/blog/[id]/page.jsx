@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import brandingData from '../../../components/Data/BloginnerData';
+import cardData from '../../../components/Data/BlogData';
 import Link from 'next/link';
 import Navbar from '../../../components/Navbar/Navbarr.jsx';
 
@@ -11,7 +12,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function BlogInnerPage({ params }) {
   const { id } = use(params);
-  const blog = brandingData.find((b) => b.id === parseInt(id));
+  const article = brandingData.find((b) => b.id === parseInt(id));
+  const card = cardData.find((c) => c.id === parseInt(id));
+  const blog = article && { ...article, title: card?.title ?? article.title, image: card?.image ?? article.image };
 
   const heroRef = useRef();
   const contentRef = useRef();

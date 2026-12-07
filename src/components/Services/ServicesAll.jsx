@@ -29,13 +29,13 @@ const services = [
   },
   {
     id: "03",
-    title: "UI/UX Design",
-    category: "Design Services",
+    title: "App Development",
+    category: "App Services",
     description:
-      "Intuitive, user-centered design experiences that balance beauty and function for maximum usability, retention, and satisfaction.",
-    image: "/Image/phone.webp",
-    tags: ["User Research", "Wireframing", "UI/UX Audits"],
-    year: "2025",
+      "Mobile-friendly web apps built end to end, from the screens people tap to the APIs and data behind them.",
+    image: "/Image/iphone.webp",
+    tags: ["Mobile-first", "API Integration", "Deployment"],
+    year: "2026",
   },
   {
     id: "04",
